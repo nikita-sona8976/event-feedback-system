@@ -50,7 +50,13 @@ type FeedbackStore = {
 const globalForStore = globalThis as unknown as { __feedbackStoreLock?: Promise<void> };
 
 function getStorePath(): string {
-  return path.resolve(process.cwd(), process.env.DATABASE_PATH || "./data/feedback.json");
+  if (process.env.DATABASE_PATH) {
+    return path.resolve(process.cwd(), process.env.DATABASE_PATH);
+  }
+  if (process.env.VERCEL) {
+    return path.join("/tmp", "event-feedback-data", "feedback.json");
+  }
+  return path.resolve(process.cwd(), "./data/feedback.json");
 }
 
 function createSeedEvents(): EventItem[] {
